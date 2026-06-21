@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>FreteJá Pro V4 Demo Offline</title>
+<style>
+:root{
+  --orange:#f97316;--orange2:#ea580c;--green:#22c55e;--red:#ef4444;
+  --blue:#2563eb;--yellow:#facc15;--dark:#020617;--card:#0f172a;
+  --muted:#94a3b8;--border:rgba(255,255,255,.13)
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#020617;color:#fff;min-height:100vh}
+.app{width:100%;max-width:540px;margin:0 auto;min-height:100vh;background:radial-gradient(circle at top,#1e293b,#0f172a 45%,#020617);padding-bottom:92px}
+.login{position:fixed;inset:0;background:radial-gradient(circle at top,#1e293b,#020617 70%);display:flex;align-items:center;justify-content:center;padding:16px;z-index:99}
+.login-box,.card{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid var(--border);border-radius:24px;padding:16px;margin:0 12px 12px}
+.login-box{width:100%;max-width:430px;margin:0}.login-box h1{font-size:30px;margin-bottom:8px}
+.muted{font-size:13px;color:var(--muted);line-height:1.45}.small{font-size:12px;color:var(--muted);line-height:1.4}
+label{display:block;font-size:12px;color:#cbd5e1;font-weight:bold;margin:12px 0 6px}
+input,select,textarea{width:100%;min-height:48px;border:1px solid var(--border);border-radius:15px;background:#0f172a;color:white;padding:12px;font-size:15px;outline:none}
+textarea{height:82px;resize:none}
+.btn{width:100%;min-height:48px;border:0;border-radius:15px;background:linear-gradient(135deg,var(--orange),var(--orange2));color:white;font-weight:bold;font-size:15px;margin-top:10px;cursor:pointer}
+.btn.dark{background:#0f172a;border:1px solid var(--border)}.btn.green{background:linear-gradient(135deg,#22c55e,#16a34a)}
+.btn.blue{background:linear-gradient(135deg,#3b82f6,#2563eb)}.btn.red{background:linear-gradient(135deg,#ef4444,#dc2626)}
+.btn.smallbtn{min-height:38px;font-size:12px;border-radius:12px;margin-top:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 8px;font-size:12px;color:#cbd5e1}
+.logout{background:#1e293b;border:1px solid var(--border);color:white;border-radius:999px;padding:7px 10px;font-size:12px;cursor:pointer}
+.hero{margin:8px 12px 12px;padding:20px;border-radius:26px;background:radial-gradient(circle at top right,rgba(255,255,255,.25),transparent 30%),linear-gradient(135deg,var(--orange),var(--orange2));box-shadow:0 18px 40px rgba(234,88,12,.23)}
+.hero small{font-weight:bold;letter-spacing:.6px}.hero h1{font-size:27px;margin-top:6px}.hero p{font-size:13px;margin-top:6px;line-height:1.4}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 12px}.stat{background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:17px;padding:11px 6px;text-align:center}.stat b{display:block;font-size:20px}.stat span{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:0 12px 12px}.tabs button{flex:0 0 auto;border:0;border-radius:999px;background:#1e293b;color:#cbd5e1;padding:11px 14px;font-size:12px;font-weight:bold}.tabs button.active{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff}
+.screen{display:none}.screen.active{display:block}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.map{height:175px;border-radius:22px;margin:0 12px 12px;background:linear-gradient(90deg,rgba(255,255,255,.11) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.11) 1px,transparent 1px),linear-gradient(135deg,#2563eb,#22c55e);background-size:37px 37px;position:relative;overflow:hidden;border:1px solid var(--border)}
+.road{position:absolute;height:12px;background:rgba(2,6,23,.52);border-radius:30px}.r1{width:82%;top:48%;left:8%;transform:rotate(-22deg)}.r2{width:60%;top:62%;left:38%;transform:rotate(-58deg)}
+.pin,.truck{position:absolute;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.32)}.pin{width:38px;height:38px;border-radius:50%;font-weight:bold}.a{background:var(--green);left:11%;bottom:21%}.b{background:var(--red);right:11%;top:16%}.truck{width:52px;height:52px;border-radius:18px;background:#020617;font-size:25px;left:43%;top:39%;transition:.45s}.truck.move{left:62%;top:22%}
+.vehicles{display:grid;grid-template-columns:1fr 1fr;gap:9px}.vehicle{background:#0f172a;border:2px solid var(--border);border-radius:18px;padding:13px;min-height:105px;cursor:pointer}.vehicle.active{border-color:var(--orange);background:rgba(249,115,22,.14)}.vehicle .ico{font-size:28px}.vehicle b{display:block;margin-top:6px}.vehicle span{font-size:11px;color:var(--muted)}
+.price{text-align:center;color:var(--orange);font-size:29px;font-weight:bold;margin:13px 0}
+.item{background:#0f172a;border:1px solid var(--border);border-radius:20px;padding:13px;margin-top:10px}
+.item b{font-size:15px}.badge{display:inline-block;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:bold;margin-top:6px;background:rgba(34,197,94,.18);color:#86efac}.pend{background:rgba(249,115,22,.18);color:#fdba74}.busy{background:rgba(250,204,21,.15);color:#fde68a}.done{background:rgba(34,197,94,.18);color:#86efac}
+.row{display:flex;gap:12px;align-items:center}.avatar{width:52px;height:52px;border-radius:17px;background:linear-gradient(135deg,var(--orange),var(--orange2));display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.empty{border:1px dashed var(--border);padding:18px;border-radius:16px;text-align:center;color:var(--muted);font-size:13px}
+.bottom{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:540px;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(2,6,23,.96);border-top:1px solid var(--border);z-index:30}.bottom button{border:0;background:transparent;color:#94a3b8;font-size:21px;padding:8px 0}.bottom button.active{color:var(--orange)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:74px;width:calc(100% - 24px);max-width:510px;background:#020617;border:1px solid var(--border);border-radius:16px;padding:14px;display:none;z-index:80}.toast.show{display:block}
+.syncbox{background:rgba(37,99,235,.12);border:1px solid rgba(96,165,250,.35);border-radius:18px;padding:13px;margin-top:10px}
+@media(max-width:390px){.grid,.vehicles,.actions{grid-template-columns:1fr}.hero h1{font-size:24px}.map{height:165px}}
+</style>
+</head>
+<body>
+
+<div id="login" class="login">
+  <div class="login-box">
+    <h1>🚚 FreteJá</h1>
+    <p class="muted">Versão demo diferente: tem botão sair, perfis separados e sincronização por código para demonstrar entre navegadores.</p>
+    <label>Nome</label><input id="loginNome" value="Lulu">
+    <label>Perfil</label>
+    <select id="loginPerfil">
+      <option value="cliente">Cliente</option>
+      <option value="motorista">Motorista</option>
+      <option value="admin">Administrador</option>
+    </select>
+    <button class="btn" onclick="entrar()">Entrar</button>
+  </div>
+</div>
+
+<div class="app">
+  <div class="top">
+    <span id="clock">--:--</span>
+    <span id="userTop">FreteJá Pro</span>
+    <button class="logout" onclick="sair()">Sair</button>
+  </div>
+
+  <div class="hero">
+    <small id="perfilTexto">DEMO COM PERFIS</small>
+    <h1 id="tituloHero">FreteJá</h1>
+    <p id="descHero">Cliente solicita, motorista recebe, admin acompanha.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="stMot">0</b><span>Motoristas</span></div>
+    <div class="stat"><b id="stFre">0</b><span>Fretes</span></div>
+    <div class="stat"><b id="stPen">0</b><span>Pendentes</span></div>
+  </div>
+
+  <div id="tabs" class="tabs"></div>
+
+  <section id="solicitar" class="screen">
+    <div class="map"><div class="road r1"></div><div class="road r2"></div><div class="pin a">C</div><div class="pin b">E</div><div id="truckMap" class="truck">🚚</div></div>
+    <div class="card">
+      <h3>Solicitar frete</h3>
+      <label>Coleta</label><input id="coleta" value="Rua Principal, Centro">
+      <label>Entrega</label><input id="entrega" value="Av. Brasil, 1500 - Galpão 3">
+      <div class="grid">
+        <div><label>Distância</label><select id="dist" onchange="calc()"><option value="8">8 km</option><option value="15" selected>15 km</option><option value="25">25 km</option><option value="40">40 km</option></select></div>
+        <div><label>Peso</label><select id="peso" onchange="calc()"><option value="1">Até 50 kg</option><option value="1.25">Até 200 kg</option><option value="1.6" selected>Até 500 kg</option><option value="2.2">Acima de 500 kg</option></select></div>
+      </div>
+      <label>Carga</label><select id="carga"><option>Eletrodomésticos</option><option>Móveis</option><option>Material de construção</option><option>Caixas e volumes</option><option>Mercadoria comercial</option></select>
+    </div>
+    <div class="card">
+      <h3>Veículo</h3>
+      <div class="vehicles">
+        <div class="vehicle active" data-n="Moto Entrega" data-b="65" onclick="vehicle(this)"><div class="ico">🏍️</div><b>Moto</b><span>Pequenas entregas</span></div>
+        <div class="vehicle" data-n="Fiorino / Utilitário" data-b="95" onclick="vehicle(this)"><div class="ico">🚐</div><b>Utilitário</b><span>Até 500 kg</span></div>
+        <div class="vehicle" data-n="Caminhonete" data-b="145" onclick="vehicle(this)"><div class="ico">🛻</div><b>Caminhonete</b><span>Volumes médios</span></div>
+        <div class="vehicle" data-n="Caminhão 3/4" data-b="220" onclick="vehicle(this)"><div class="ico">🚚</div><b>Caminhão</b><span>Cargas maiores</span></div>
+      </div>
+      <div id="preco" class="price">R$ 0,00</div>
+      <button class="btn" onclick="pedir()">Solicitar Frete</button>
+    </div>
+  </section>
+
+  <section id="clienteFretes" class="screen">
+    <div class="card"><h3>Meus fretes</h3><div id="meusFretes"></div></div>
+  </section>
+
+  <section id="disponiveis" class="screen">
+    <div class="card">
+      <h3>Fretes disponíveis</h3>
+      <p class="muted">Aqui aparecem fretes pendentes. Em outro navegador, use a aba Sincronizar e cole o código gerado pelo cliente.</p>
+      <div id="fretesDisponiveis"></div>
+    </div>
+  </section>
+
+  <section id="minhas" class="screen">
+    <div class="card"><h3>Minhas entregas</h3><div id="minhasEntregas"></div></div>
+  </section>
+
+  <section id="sync" class="screen">
+    <div class="card">
+      <h3>Sincronizar demo entre navegadores</h3>
+      <p class="muted">Como este arquivo HTML não tem servidor online, use este recurso para copiar as corridas de um navegador para outro durante a apresentação.</p>
+      <div class="syncbox">
+        <b>1. No navegador do cliente/admin:</b>
+        <p class="small">Clique em Gerar código e copie.</p>
+        <button class="btn blue" onclick="gerarCodigo()">Gerar código da operação</button>
+        <textarea id="codigoSaida" placeholder="O código aparecerá aqui"></textarea>
+      </div>
+      <div class="syncbox">
+        <b>2. No navegador do motorista:</b>
+        <p class="small">Cole o código abaixo e clique em Importar.</p>
+        <textarea id="codigoEntrada" placeholder="Cole aqui o código recebido"></textarea>
+        <button class="btn green" onclick="importarCodigo()">Importar corridas</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="cadastro" class="screen">
+    <div class="card">
+      <h3>Cadastrar motorista</h3>
+      <input id="idx" type="hidden">
+      <label>Nome</label><input id="nome">
+      <label>Telefone</label><input id="tel">
+      <div class="grid">
+        <div><label>Veículo</label><select id="veic"><option>Moto Entrega</option><option>Fiorino / Utilitário</option><option>Caminhonete</option><option>Caminhão 3/4</option><option>VUC</option><option>Truck</option></select></div>
+        <div><label>Placa</label><input id="placa"></div>
+      </div>
+      <label>Cidade</label><input id="cidade">
+      <button class="btn" onclick="saveMotorista()">Salvar motorista</button>
+      <button class="btn dark" onclick="clearMot()">Limpar</button>
+    </div>
+  </section>
+
+  <section id="frota" class="screen">
+    <div class="card"><h3>Frota</h3><div id="frotaLista"></div></div>
+  </section>
+
+  <section id="admin" class="screen">
+    <div class="card">
+      <h3>Administração</h3>
+      <button class="btn blue" onclick="relatorio()">Relatório</button>
+      <button class="btn red" onclick="reset()">Resetar demo</button>
+    </div>
+    <div class="card"><h3>Todos os fretes</h3><div id="todosFretes"></div></div>
+  </section>
+
+  <div id="bottom" class="bottom"></div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+let perfil='cliente', user='James', tabs=[];
+let motoristas=JSON.parse(localStorage.getItem('fj4_mot'))||[
+ {nome:'João Silva',tel:'(21) 99999-1111',veic:'Caminhonete',placa:'ABC-1234',cidade:'Rio de Janeiro',status:'Disponível'},
+ {nome:'Carlos Souza',tel:'(21) 98888-2222',veic:'Fiorino / Utilitário',placa:'DEF-5678',cidade:'Niterói',status:'Disponível'}
+];
+let fretes=JSON.parse(localStorage.getItem('fj4_fretes'))||[];
+
+function save(){localStorage.setItem('fj4_mot',JSON.stringify(motoristas));localStorage.setItem('fj4_fretes',JSON.stringify(fretes))}
+function money(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function toast(m){let t=document.getElementById('toast');t.innerText=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function clock(){document.getElementById('clock').innerText=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+setInterval(clock,1000);clock();
+
+function entrar(){
+ user=document.getElementById('loginNome').value||'Usuário';
+ perfil=document.getElementById('loginPerfil').value;
+ document.getElementById('login').style.display='none';
+ config();
+}
+function sair(){
+ document.getElementById('login').style.display='flex';
+ toast('Você saiu do perfil atual.');
+}
+function config(){
+ let c={
+  cliente:[['solicitar','Solicitar','⌂'],['clienteFretes','Meus fretes','📦'],['sync','Sincronizar','🔁']],
+  motorista:[['disponiveis','Disponíveis','📋'],['minhas','Minhas','🚚'],['sync','Sincronizar','🔁']],
+  admin:[['admin','Admin','▣'],['cadastro','Cadastro','＋'],['frota','Frota','🚚'],['solicitar','Novo frete','⌂'],['sync','Sincronizar','🔁']]
+ };
+ tabs=c[perfil];
+ document.getElementById('userTop').innerText=user+' • '+(perfil==='admin'?'Admin':perfil==='motorista'?'Motorista':'Cliente');
+ document.getElementById('perfilTexto').innerText='Olá, '+user;
+ document.getElementById('tituloHero').innerText=perfil==='cliente'?'Pedir frete':perfil==='motorista'?'Painel do motorista':'Painel admin';
+ document.getElementById('descHero').innerText=perfil==='cliente'?'Solicite e envie a corrida para motoristas.':perfil==='motorista'?'Receba fretes, aceite e finalize entregas.':'Gerencie motoristas, fretes e sincronização.';
+ document.getElementById('tabs').innerHTML=tabs.map((x,i)=>`<button onclick="go(${i})">${x[1]}</button>`).join('');
+ document.getElementById('bottom').innerHTML=tabs.map((x,i)=>`<button onclick="go(${i})">${x[2]}</button>`).join('');
+ go(0);
+}
+function go(i){
+ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ document.getElementById(tabs[i][0]).classList.add('active');
+ document.querySelectorAll('#tabs button,#bottom button').forEach(b=>b.classList.remove('active'));
+ document.querySelectorAll('#tabs button')[i].classList.add('active');
+ document.querySelectorAll('#bottom button')[i].classList.add('active');
+ render(); scrollTo(0,0);
+}
+function vehicle(e){document.querySelectorAll('.vehicle').forEach(v=>v.classList.remove('active'));e.classList.add('active');calc()}
+function calc(){
+ let base=+document.querySelector('.vehicle.active').dataset.b,d=+document.getElementById('dist').value,p=+document.getElementById('peso').value,total=base+(d*3.2*p);
+ document.getElementById('preco').innerText=money(total);return total;
+}
+function pedir(){
+ let total=calc(),v=document.querySelector('.vehicle.active').dataset.n;
+ fretes.unshift({id:Date.now(),cliente:user,coleta:coleta.value,entrega:entrega.value,carga:carga.value,veiculo:v,valor:total,status:'Pendente',motorista:''});
+ save();render();truckMap.classList.add('move');toast('Frete criado! Gere o código na aba Sincronizar para enviar a outro navegador.');
+}
+function aceitar(id){
+ let f=fretes.find(x=>x.id===id); if(!f)return;
+ f.status='Aceito';f.motorista=user;save();render();toast('Frete aceito! Ele foi para Minhas entregas.');
+}
+function mudar(id,st){let f=fretes.find(x=>x.id===id); if(!f)return; f.status=st;save();render();toast('Status: '+st)}
+function cardFrete(f,modo){
+ let b='';
+ if(modo==='disp') b=`<button class="btn green smallbtn" onclick="aceitar(${f.id})">Aceitar frete</button>`;
+ if(modo==='minha'&&f.status==='Aceito') b=`<button class="btn blue smallbtn" onclick="mudar(${f.id},'Coletado')">Marcar coletado</button>`;
+ if(modo==='minha'&&f.status==='Coletado') b=`<button class="btn green smallbtn" onclick="mudar(${f.id},'Finalizado')">Finalizar</button>`;
+ let cls=f.status==='Pendente'?'pend':f.status==='Finalizado'?'done':'busy';
+ return `<div class="item"><b>${f.veiculo}</b> <span class="badge ${cls}">${f.status}</span><p class="muted">${f.coleta} → ${f.entrega}</p><p class="muted">Cliente: ${f.cliente}${f.motorista?' • Motorista: '+f.motorista:''}</p><p class="muted">${f.carga} • ${money(f.valor)}</p>${b}</div>`;
+}
+function saveMotorista(){
+ let m={nome:nome.value,tel:tel.value,veic:veic.value,placa:placa.value.toUpperCase(),cidade:cidade.value,status:'Disponível'};
+ if(!m.nome||!m.tel||!m.placa||!m.cidade){toast('Preencha tudo.');return}
+ let i=idx.value;if(i==='')motoristas.push(m);else motoristas[+i]=m;
+ clearMot();save();render();toast('Motorista salvo.');
+}
+function clearMot(){idx.value=nome.value=tel.value=placa.value=cidade.value=''}
+function editMot(i){let m=motoristas[i];idx.value=i;nome.value=m.nome;tel.value=m.tel;veic.value=m.veic;placa.value=m.placa;cidade.value=m.cidade;go(1)}
+function delMot(i){if(confirm('Remover motorista?')){motoristas.splice(i,1);save();render()}}
+function cardMot(m,i){return `<div class="item"><div class="row"><div class="avatar">🚚</div><div><b>${m.nome}</b><p class="muted">${m.veic} • ${m.placa}</p><p class="muted">${m.tel} • ${m.cidade}</p><span class="badge">${m.status}</span></div></div><div class="actions"><button class="btn smallbtn" onclick="editMot(${i})">Editar</button><button class="btn red smallbtn" onclick="delMot(${i})">Remover</button></div></div>`}
+function gerarCodigo(){
+ let dados={fretes:fretes,motoristas:motoristas,geradoEm:new Date().toISOString()};
+ codigoSaida.value=btoa(unescape(encodeURIComponent(JSON.stringify(dados))));
+ codigoSaida.select();
+ toast('Código gerado. Copie e cole no outro navegador.');
+}
+function importarCodigo(){
+ try{
+  let dados=JSON.parse(decodeURIComponent(escape(atob(codigoEntrada.value.trim()))));
+  if(Array.isArray(dados.fretes)) fretes=dados.fretes;
+  if(Array.isArray(dados.motoristas)) motoristas=dados.motoristas;
+  save();render();toast('Corridas importadas com sucesso!');
+ }catch(e){toast('Código inválido. Copie novamente.')}
+}
+function render(){
+ stMot.innerText=motoristas.length;stFre.innerText=fretes.length;stPen.innerText=fretes.filter(f=>f.status==='Pendente').length;
+ meusFretes.innerHTML=fretes.filter(f=>f.cliente===user).map(f=>cardFrete(f,'cli')).join('')||'<div class="empty">Nenhum frete seu ainda.</div>';
+ fretesDisponiveis.innerHTML=fretes.filter(f=>f.status==='Pendente').map(f=>cardFrete(f,'disp')).join('')||'<div class="empty">Nenhum frete disponível.</div>';
+ minhasEntregas.innerHTML=fretes.filter(f=>f.motorista===user).map(f=>cardFrete(f,'minha')).join('')||'<div class="empty">Você ainda não aceitou fretes.</div>';
+ todosFretes.innerHTML=fretes.map(f=>cardFrete(f,'admin')).join('')||'<div class="empty">Nenhum frete.</div>';
+ frotaLista.innerHTML=motoristas.map(cardMot).join('')||'<div class="empty">Nenhum motorista.</div>';
+ calc();
+}
+function relatorio(){alert('Fretes: '+fretes.length+'\\nPendentes: '+fretes.filter(f=>f.status==='Pendente').length+'\\nMotoristas: '+motoristas.length)}
+function reset(){if(confirm('Resetar demo?')){localStorage.removeItem('fj4_fretes');localStorage.removeItem('fj4_mot');location.reload()}}
+config();
+</script>
+</body>
+</html>
